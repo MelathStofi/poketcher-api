@@ -7,24 +7,7 @@ import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { User } from '../entity/user.entity';
 import { UserService } from '../user/user.service';
-
-type LoginResponse = {
-  access_token: string;
-  user: {
-    id: number;
-    username: string;
-    email?: string;
-  };
-};
-
-type RegisterResponse = {
-  message: string;
-  user: User;
-};
-
-type LogoutResponse = {
-  message: string;
-};
+import { LoginResponse, LogoutResponse, RegisterResponse } from './auth.model';
 
 @Injectable()
 export class AuthService {
@@ -52,7 +35,11 @@ export class AuthService {
 
     return {
       message: 'Registration successful',
-      user: createdUser,
+      user: {
+        id: createdUser.id,
+        username: createdUser.username,
+        email: createdUser.email,
+      },
     };
   }
 
@@ -77,12 +64,12 @@ export class AuthService {
     }
 
     const payload: {
-      sub: number;
+      userId: number;
       username: string;
       email?: string;
       tokenVersion: number;
     } = {
-      sub: foundUser.id,
+      userId: foundUser.id,
       username: foundUser.username,
       email: foundUser.email,
       tokenVersion: foundUser.tokenVersion,
@@ -91,7 +78,7 @@ export class AuthService {
     const accessToken: string = this.jwtService.sign(payload);
 
     return {
-      access_token: accessToken,
+      poketcher_token: accessToken,
       user: {
         id: foundUser.id,
         username: foundUser.username,

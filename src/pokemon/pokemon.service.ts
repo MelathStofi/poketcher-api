@@ -1,5 +1,7 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import {
+  PokemonAbilityItem,
+  PokemonCatchResponse,
   PokemonDetailsResponse,
   PokemonListItem,
   PokemonNamesResponse,
@@ -21,6 +23,9 @@ type PokemonDetailsApiResponse = {
   id: number;
   name: string;
   types: PokemonTypeItem[];
+  abilities: PokemonAbilityItem[];
+  height: number;
+  weight: number;
 };
 
 type PokemonListApiResponse = {
@@ -70,7 +75,19 @@ export class PokemonService {
     };
   }
 
-  async fetchPokemonDetails(nameOrId: string): Promise<PokemonDetailsResponse> {
+  async resolvePokemonId(nameOrId: string): Promise<number> {
+    const data: PokemonDetailsApiResponse =
+      await this.fetchJson<PokemonDetailsApiResponse>(
+        `${this.baseUrl}/pokemon/${nameOrId}`,
+      );
+
+    return data.id;
+  }
+
+  async fetchPokemonDetails(
+    nameOrId: string,
+    caught: boolean = false,
+  ): Promise<PokemonDetailsResponse> {
     const data: PokemonDetailsApiResponse =
       await this.fetchJson<PokemonDetailsApiResponse>(
         `${this.baseUrl}/pokemon/${nameOrId}`,
@@ -80,6 +97,30 @@ export class PokemonService {
       id: data.id,
       name: data.name,
       types: data.types,
+      abilities: data.abilities
+        .filter((ability: PokemonAbilityItem) => !ability.is_hidden)
+        .map((ability: PokemonAbilityItem) => ability.ability),
+      height: data.height,
+      weight: data.weight,
+      caught,
+    };
+  }
+
+  async catchPokemon(nameOrId: string): Promise<PokemonCatchResponse> {
+    const pokemonId: number = await this.resolvePokemonId(nameOrId);
+
+    return {
+      pokemonId,
+      caught: true,
+    };
+  }
+
+  async releasePokemon(nameOrId: string): Promise<PokemonCatchResponse> {
+    const pokemonId: number = await this.resolvePokemonId(nameOrId);
+
+    return {
+      pokemonId,
+      caught: false,
     };
   }
 

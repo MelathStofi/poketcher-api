@@ -1,19 +1,33 @@
-import { User } from '../entity/user.entity';
+import { ApiProperty } from '@nestjs/swagger';
 
-export type RegisterResponse = {
+export class UserResponse {
+  @ApiProperty()
+  id: number;
+
+  @ApiProperty()
+  username: string;
+
+  @ApiProperty({ required: false, nullable: true })
+  email?: string;
+}
+
+export class RegisterResponse {
+  @ApiProperty()
   message: string;
-  user: User;
-};
 
-export type LoginResponse = {
-  access_token: string;
-  user: {
-    id: number;
-    username: string;
-    email?: string;
-  };
-};
+  @ApiProperty({ type: UserResponse })
+  user: UserResponse;
+}
 
-export type LogoutResponse = {
+export class LoginResponse {
+  @ApiProperty()
+  poketcher_token: string;
+
+  @ApiProperty({ type: UserResponse })
+  user: UserResponse;
+}
+
+export class LogoutResponse {
+  @ApiProperty()
   message: string;
-};
+}

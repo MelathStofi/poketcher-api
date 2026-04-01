@@ -20,6 +20,7 @@ export class AdminGuard extends AuthGuard('jwt') implements CanActivate {
   }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
+    console.log('AdminGuard canActivate called');
     const canActivateJwt: boolean = (await super.canActivate(
       context,
     )) as boolean;
